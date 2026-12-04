@@ -1,0 +1,64 @@
+﻿<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Instalador - Autollenado F9</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<div class="contenedor">
+    <h1>⚡ Herramienta de Autollenado F9</h1>
+    <p style="text-align: center; color: #555;">Sigue estos pasos para activar el panel flotante en tu navegador.</p>
+
+    <div class="paso">
+        <h3>Paso 1: Muestra tu barra de marcadores</h3>
+        <p style="margin: 0;">Presiona <kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd> en Chrome o Edge.</p>
+    </div>
+
+    <div class="paso">
+        <h3>Paso 2: Instala el botón</h3>
+        <div class="zona-arrastre">
+            <a id="link-bookmarklet" class="bookmarklet-btn" href="#">⚡ Autollenado F9</a>
+            <p class="nota" style="margin-top: 12px; margin-bottom: 0;">⬆️ Arrastra este botón azul hasta tu barra de marcadores ⬆️</p>
+        </div>
+        <div style="text-align: center;">
+            <button class="btn-copiar" onclick="copiarCodigo()">📋 Copiar Código Manualmente</button>
+        </div>
+    </div>
+
+    <div class="paso">
+        <h3>Paso 3: Uso en el formulario</h3>
+        <ol style="margin: 0; padding-left: 20px;">
+            <li>Abre la web del formulario F9.</li>
+            <li>Haz clic en el marcador <b>⚡ Autollenado F9</b>.</li>
+            <li>Haz clic en el desplegable <b>1.1</b> y elige el formato en la ventana flotante.</li>
+        </ol>
+    </div>
+</div>
+
+<script>
+    // Detecta automáticamente la URL de tu GitHub Pages para cargar datos.js y motor.js
+    const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
+    const loaderCode = `(function(){
+        var s1=document.createElement('script');s1.src='${baseUrl}datos.js?v='+Date.now();
+        s1.onload=function(){
+            var s2=document.createElement('script');s2.src='${baseUrl}motor.js?v='+Date.now();
+            document.body.appendChild(s2);
+        };
+        document.body.appendChild(s1);
+    })();`;
+    
+    const bookmarkletUrl = 'javascript:' + encodeURIComponent(loaderCode);
+    document.getElementById('link-bookmarklet').href = bookmarkletUrl;
+
+    function copiarCodigo() {
+        navigator.clipboard.writeText(bookmarkletUrl).then(() => {
+            alert('¡Código copiado! Créalo como marcador y pégalo en la URL.');
+        });
+    }
+</script>
+
+</body>
+</html>
