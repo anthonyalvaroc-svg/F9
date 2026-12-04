@@ -2,6 +2,7 @@
     if(document.getElementById('panel-autollenado-f9')) return;
     let cancelar = false;
     const esperar = (ms) => new Promise(res => setTimeout(res, ms));
+    const DATOS_ACTIVOS = window.FORMATOS_F9_CUSTOM || FORMATOS_F9;
 
     document.addEventListener('keydown', (e) => {
         if(e.key === 'Escape'){ cancelar = true; alert('Proceso cancelado.'); }
@@ -14,7 +15,7 @@
         <div style="font-weight:bold;font-size:14px;margin-bottom:8px;color:#333;">Autollenado F9 (Web)</div>
         <div style="font-size:12px;margin-bottom:12px;color:#555;">1. Haz clic dentro del desplegable <b>1.1</b><br>2. Selecciona el formato:</div>
         <button id="btn-monopolo" style="width:100%;padding:8px;margin-bottom:8px;cursor:pointer;background:#007bff;color:white;border:none;border-radius:4px;font-weight:bold;">Sitio Público - Monopolo</button>
-        <button id="btn-formato2" style="width:100%;padding:8px;margin-bottom:8px;cursor:pointer;background:#28a745;color:white;border:none;border-radius:4px;font-weight:bold;">Formato Estándar / Torre</button>
+        <button id="btn-formato2" style="width:100%;padding:8px;margin-bottom:8px;cursor:pointer;background:#28a745;color:white;border:none;border-radius:4px;font-weight:bold;">Torre Greenfield</button>
         <button id="btn-rooftop" style="width:100%;padding:8px;margin-bottom:10px;cursor:pointer;background:#17a2b8;color:white;border:none;border-radius:4px;font-weight:bold;">Formato Rooftop</button>
         <div style="font-size:11px;color:gray;margin-bottom:8px;">Presiona [ESC] para detener</div>
         <button id="btn-cerrar" style="font-size:11px;padding:3px 10px;cursor:pointer;">Cerrar Panel</button>
@@ -67,7 +68,7 @@
         alert('¡Autollenado ' + nombre + ' completado!');
     }
 
-    document.getElementById('btn-monopolo').onclick = () => ejecutar('SITIO PÚBLICO (MONOPOLO)', FORMATOS_F9.monopolo);
-    document.getElementById('btn-formato2').onclick = () => ejecutar('ESTÁNDAR / TORRE', FORMATOS_F9.formato2);
-    document.getElementById('btn-rooftop').onclick  = () => ejecutar('ROOFTOP', FORMATOS_F9.rooftop);
+    document.getElementById('btn-monopolo').onclick = () => ejecutar('SITIO PÚBLICO (MONOPOLO)', DATOS_ACTIVOS.monopolo);
+    document.getElementById('btn-formato2').onclick = () => ejecutar('TORRE GREENFIELD', DATOS_ACTIVOS.formato2);
+    document.getElementById('btn-rooftop').onclick  = () => ejecutar('ROOFTOP', DATOS_ACTIVOS.rooftop);
 })();

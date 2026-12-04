@@ -5,12 +5,25 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Instalador - Autollenado F9</title>
     <link rel="stylesheet" href="estilos.css">
+    <style>
+        .editor-box { margin-top: 25px; border-top: 2px solid #ddd; padding-top: 20px; }
+        .tabs { display: flex; gap: 5px; margin-bottom: 15px; }
+        .tab-btn { flex: 1; padding: 10px; border: 1px solid #0056b3; background: #fff; color: #0056b3; cursor: pointer; font-weight: bold; border-radius: 6px; }
+        .tab-btn.active { background: #0056b3; color: #fff; }
+        .fila-edit { display: flex; gap: 8px; margin-bottom: 8px; align-items: center; background: #f9f9f9; padding: 6px; border-radius: 5px; border: 1px solid #eee; }
+        .fila-num { width: 35px; font-weight: bold; font-size: 12px; color: #555; }
+        .fila-edit select { padding: 5px; border-radius: 4px; border: 1px solid #ccc; }
+        .fila-edit input { flex: 1; padding: 5px; border-radius: 4px; border: 1px solid #ccc; }
+        .acciones-editor { display: flex; gap: 10px; margin-top: 15px; }
+        .btn-guardar { flex: 2; background: #0056b3; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+        .btn-reset { flex: 1; background: #dc3545; color: white; border: none; padding: 12px; border-radius: 6px; font-weight: bold; cursor: pointer; }
+    </style>
 </head>
 <body>
 
-<div class="contenedor">
+<div class="contenedor" style="max-width: 750px;">
     <h1>⚡ Herramienta de Autollenado F9</h1>
-    <p style="text-align: center; color: #555;">Sigue estos pasos para activar el panel flotante en tu navegador.</p>
+    <p style="text-align: center; color: #555;">Instala el botón en tu navegador o personaliza las respuestas de cada formato.</p>
 
     <div class="paso">
         <h3>Paso 1: Muestra tu barra de marcadores</h3>
@@ -18,7 +31,7 @@
     </div>
 
     <div class="paso">
-        <h3>Paso 2: Instala el botón</h3>
+        <h3>Paso 2: Instala o actualiza el botón</h3>
         <div class="zona-arrastre">
             <a id="link-bookmarklet" class="bookmarklet-btn" href="#">⚡ Autollenado F9</a>
             <p class="nota" style="margin-top: 12px; margin-bottom: 0;">⬆️ Arrastra este botón azul hasta tu barra de marcadores ⬆️</p>
@@ -28,36 +41,117 @@
         </div>
     </div>
 
-    <div class="paso">
-        <h3>Paso 3: Uso en el formulario</h3>
-        <ol style="margin: 0; padding-left: 20px;">
-            <li>Abre la web del formulario F9.</li>
-            <li>Haz clic en el marcador <b>⚡ Autollenado F9</b>.</li>
-            <li>Haz clic en el desplegable <b>1.1</b> y elige el formato en la ventana flotante.</li>
-        </ol>
+    <!-- SECCIÓN DE EDICIÓN DE FORMATOS -->
+    <div class="editor-box">
+        <h2 style="color: #0056b3; font-size: 18px; margin-top: 0;">✏️ Personalizar Textos y Opciones por Formato</h2>
+        <p style="font-size: 13px; color: #666;">Si editas algún campo, haz clic en <b>Guardar y Actualizar Botón</b> y vuelve a arrastrar el botón azul de arriba a tu barra de marcadores.</p>
+
+        <div class="tabs">
+            <button class="tab-btn active" onclick="cambiarTab('monopolo', this)">Sitio Público (Monopolo)</button>
+            <button class="tab-btn" onclick="cambiarTab('formato2', this)">Torre Greenfield</button>
+            <button class="tab-btn" onclick="cambiarTab('rooftop', this)">Formato Rooftop</button>
+        </div>
+
+        <div id="lista-campos" style="max-height: 400px; overflow-y: auto; padding-right: 5px;"></div>
+
+        <div class="acciones-editor">
+            <button class="btn-guardar" onclick="guardarCambios()">💾 Guardar y Actualizar Botón</button>
+            <button class="btn-reset" onclick="restaurarOriginal()">🔄 Restaurar Original</button>
+        </div>
     </div>
 </div>
 
+<script src="datos.js"></script>
 <script>
-    // Detecta automáticamente la URL de tu GitHub Pages para cargar datos.js y motor.js
     const baseUrl = window.location.href.substring(0, window.location.href.lastIndexOf('/') + 1);
-    const loaderCode = `(function(){
-        var s1=document.createElement('script');s1.src='${baseUrl}datos.js?v='+Date.now();
-        s1.onload=function(){
-            var s2=document.createElement('script');s2.src='${baseUrl}motor.js?v='+Date.now();
-            document.body.appendChild(s2);
-        };
-        document.body.appendChild(s1);
-    })();`;
-    
-    const bookmarkletUrl = 'javascript:' + encodeURIComponent(loaderCode);
-    document.getElementById('link-bookmarklet').href = bookmarkletUrl;
+    let datosEditados = JSON.parse(localStorage.getItem('F9_CUSTOM_DATA')) || JSON.parse(JSON.stringify(FORMATOS_F9));
+    let tabActual = 'monopolo';
 
-    function copiarCodigo() {
-        navigator.clipboard.writeText(bookmarkletUrl).then(() => {
-            alert('¡Código copiado! Créalo como marcador y pégalo en la URL.');
+    function renderizarEditor() {
+        const contenedor = document.getElementById('lista-campos');
+        contenedor.innerHTML = '';
+        const lista = datosEditados[tabActual];
+
+        lista.forEach((item, index) => {
+            const div = document.createElement('div');
+            div.className = 'fila-edit';
+            
+            if (item.t === 'X') {
+                div.innerHTML = `<span class="fila-num">#${index + 1}</span><span style="color:#888; font-size:13px;">⏭️ Fila omitida (Saltar)</span>`;
+            } else if (item.t === 'S4') {
+                div.innerHTML = `
+                    <span class="fila-num">#${index + 1}</span>
+                    <span style="font-size:12px; width:85px;">Sub-ítem 4:</span>
+                    <input type="text" value="${item.v}" onchange="actualizarValor(${index}, 'v', this.value)" placeholder="Valor numérico">
+                `;
+            } else {
+                div.innerHTML = `
+                    <span class="fila-num">#${index + 1}</span>
+                    <select onchange="actualizarValor(${index}, 'o', this.value)">
+                        <option value="OK" ${item.o === 'OK' ? 'selected' : ''}>OK</option>
+                        <option value="NOK" ${item.o === 'NOK' ? 'selected' : ''}>NOK</option>
+                        <option value="NA" ${item.o === 'NA' ? 'selected' : ''}>NA</option>
+                    </select>
+                    <input type="text" value="${item.c || ''}" ${item.t === 'O' ? 'disabled placeholder="Solo opción (sin texto)"' : ''} onchange="actualizarValor(${index}, 'c', this.value)">
+                `;
+            }
+            contenedor.appendChild(div);
         });
     }
+
+    function actualizarValor(index, campo, valor) {
+        datosEditados[tabActual][index][campo] = valor;
+    }
+
+    function cambiarTab(nombre, btn) {
+        tabActual = nombre;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        renderizarEditor();
+    }
+
+    function actualizarBookmarklet() {
+        const datosStr = JSON.stringify(datosEditados);
+        const loaderCode = `(function(){
+            window.FORMATOS_F9_CUSTOM = ${datosStr};
+            var s1=document.createElement('script');s1.src='${baseUrl}datos.js?v='+Date.now();
+            s1.onload=function(){
+                var s2=document.createElement('script');s2.src='${baseUrl}motor.js?v='+Date.now();
+                document.body.appendChild(s2);
+            };
+            document.body.appendChild(s1);
+        })();`;
+        
+        const bookmarkletUrl = 'javascript:' + encodeURIComponent(loaderCode);
+        document.getElementById('link-bookmarklet').href = bookmarkletUrl;
+        return bookmarkletUrl;
+    }
+
+    function guardarCambios() {
+        localStorage.setItem('F9_CUSTOM_DATA', JSON.stringify(datosEditados));
+        actualizarBookmarklet();
+        alert('✅ ¡Cambios guardados! Ahora arrastra nuevamente el botón azul "⚡ Autollenado F9" a tu barra de marcadores (y borra el anterior) para usar tus nuevos textos.');
+    }
+
+    function restaurarOriginal() {
+        if(confirm('¿Seguro que deseas volver a los textos originales de fábrica?')){
+            localStorage.removeItem('F9_CUSTOM_DATA');
+            datosEditados = JSON.parse(JSON.stringify(FORMATOS_F9));
+            renderizarEditor();
+            actualizarBookmarklet();
+            alert('🔄 Valores originales restaurados.');
+        }
+    }
+
+    function copiarCodigo() {
+        const url = actualizarBookmarklet();
+        navigator.clipboard.writeText(url).then(() => {
+            alert('¡Código actualizado copiado! Pégalo en la URL de tu marcador.');
+        });
+    }
+
+    renderizarEditor();
+    actualizarBookmarklet();
 </script>
 
 </body>
